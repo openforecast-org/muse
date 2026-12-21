@@ -1,3 +1,12 @@
+muse v0.1.3
+=======
+
+Changes:
+
+* `src/Makevars` no longer strips debug symbols from the compiled shared
+  object on Linux.  CRAN policy forbids removing such diagnostic information
+  (it hampers sanitizer checks).  The installed size is larger as a result.
+
 muse v0.1.2
 =======
 
