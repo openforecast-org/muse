@@ -1,20 +1,20 @@
 ---
 title: "Cran Comments"
 author: "Ivan Svetunkov"
-date: "15 September 2026"
+date: "21 December 2026"
 output: html_document
 ---
 
 ## Submission
 
-This is an update of `muse` (version 0.1.2) fixing the ERRORs on the
-r-devel Linux check flavours (debian-gcc, fedora-clang, fedora-gcc).
+This is an update of `muse` (version 0.1.3) addressing the CRAN request about
+the policy "Packages should not attempt to disable compiler diagnostics, nor to
+remove other diagnostic information such as symbols in shared objects."
 
-The failing test called `expect_silent(plot(forecast(m)))`.  Recent R-devel
-warns when a logical index length does not divide the vector length, and the
-plotting helper `greybox::graphmaker()` does exactly that when building the
-legend, so the plot emitted a warning.  The test now checks that the plot runs
-without error.
+`src/Makevars` used to run `strip --strip-debug` on the shared object after
+linking on Linux.  That step has been removed: `src/Makevars` now only sets
+`PKG_LIBS`.  The package does not disable any compiler diagnostics (no
+`-w`/`-Wno-*` flags and no diagnostic pragmas in the sources).
 
 ## Test environments
 
@@ -27,28 +27,13 @@ without error.
 
 Remaining NOTEs:
 
-* **Installed size** -- the installed package is larger than 5 MB, almost
-  entirely in `libs/` (the compiled shared object).  This is inherent to the
-  templated Armadillo-based C++ state-space engine.  Debug symbols are already
-  stripped on Linux via `src/Makevars` to keep the size down; the remaining
-  size is the compiled engine itself.
+* **Installed size** -- the installed package is about 18 MB on Linux, almost
+  entirely in `libs/` (the compiled shared object, 16.9 MB).  This is inherent
+  to the templated Armadillo-based C++ state-space engine; the shared object
+  now keeps its debug symbols, as required by CRAN policy, which is why it is
+  larger than in the previous release.
 
 All examples, tests, and vignettes run successfully.
-
-## Github actions
-Successful checks for:
-
-- Windows latest release with latest R
-- MacOS 15.7.3 with latest R
-- Ubuntu 24.04.4 LTS with latest R
-
-## R-hub
-Successful checks for:
-
-- Windows Server 2022 x64 (build 26100), R 4.6.1
-- MacOS macOS Sequoia 15.7.7, R 4.6.1
-- Ubuntu 24.04.4 LTS, R 4.6.1
-
 
 ## Downstream dependencies
 
